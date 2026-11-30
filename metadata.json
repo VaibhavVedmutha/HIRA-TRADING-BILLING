@@ -1,0 +1,6 @@
+{
+  "name": "Slip Maker",
+  "description": "Tablet-optimized billing and garment slip maker with tactile keypad, item code lookup, optional 5% GST, print/PDF export, and offline PWA support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

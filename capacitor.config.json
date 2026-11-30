@@ -1,0 +1,10 @@
+{
+  "appId": "com.slipmaker.tablet",
+  "appName": "Slip Maker",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#F4F5F7",
+    "allowMixedContent": false
+  }
+}

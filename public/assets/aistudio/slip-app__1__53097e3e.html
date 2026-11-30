@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slip Maker</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#555;--line:#222;--card:#f1f1ee;--pri:#1d6bf3;--bad:#c62828;--key:#fbe9b7;--keyb:#e0a526;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16171a;--fg:#f2f2f2;--mut:#aaa;--line:#999;--card:#25272c;--key:#4a3d1c;--keyb:#c9952a}}
+:root[data-theme="dark"]{--bg:#16171a;--fg:#f2f2f2;--mut:#aaa;--line:#999;--card:#25272c;--key:#4a3d1c;--keyb:#c9952a;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+#theme{margin-top:auto}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:18px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+#app{display:grid;grid-template-columns:200px 1fr;height:100%}
+body[data-v=slip] #app{grid-template-columns:200px 1fr 240px}
+#side{border-right:3px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto;background:var(--bg);z-index:5}
+#side h2{margin:6px 0 10px;font-size:22px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;font-size:20px;padding:16px 12px;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)}
+.nav.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+#main{padding:14px 16px;overflow:auto}
+#panel{display:none;flex-direction:column;gap:8px;padding:10px;border-left:3px solid #7c4dff;overflow:auto}
+body[data-v=slip] #panel{display:flex}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.b{padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);font-weight:600;min-height:48px}
+.b.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.b.dang{background:var(--bad);border-color:var(--bad);color:#fff}
+.b.on{background:#1a7f37;border-color:#1a7f37;color:#fff}
+#sv{font-size:26px;min-height:60px;border-radius:30px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .b{padding:6px;font-size:18px}
+#dl{min-height:44px;font-size:16px}
+#gt{min-height:44px;margin-left:8px}
+input,select{font:inherit;width:100%;min-height:48px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+input:focus,select:focus{outline:3px solid var(--pri)}
+.hdr{display:grid;grid-template-columns:2fr 1.2fr 1.2fr 1.1fr auto;gap:10px;align-items:end;margin-bottom:12px}
+.f{display:flex;flex-direction:column;font-size:14px;font-weight:700;color:var(--mut);gap:3px}
+.f .row{display:flex;gap:6px}.f .row .b{padding:0 14px}
+.slipno{font-weight:700;font-size:16px;padding-bottom:12px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;border:2px solid var(--line)}
+th,td{border:2px solid var(--line);padding:3px;text-align:center}
+th{background:var(--card);font-size:16px}
+td input,td select{border:0;background:transparent;text-align:center}
+td .x{background:none;border:0;color:var(--bad);font-size:22px;min-height:44px;width:100%}
+.tot{font-weight:700}
+.pc{display:flex;align-items:center;gap:2px}.pc input{flex:1;min-width:0}
+.x2{border:0;background:var(--card);color:var(--fg);font-size:20px;min-width:40px;min-height:44px;border-radius:8px}
+tfoot td{font-weight:700;text-align:right;padding:6px 10px}
+.small{margin-top:10px;display:flex;gap:10px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px;background:#e8b23c;border-radius:14px}
+.kp button{height:52px;font-size:26px;font-weight:800;border-radius:10px;border:0;border-bottom:4px solid var(--keyb);background:#fbe9b7;color:#222}
+.ar{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ar button{height:48px;font-size:26px;background:#111;color:#fff;border:0;border-radius:8px}
+.ar .u{grid-column:2;grid-row:1}.ar .l{grid-column:1;grid-row:2}.ar .d{grid-column:2;grid-row:2}.ar .r{grid-column:3;grid-row:2}
+.card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;margin:8px 0;background:var(--card);border-radius:12px;flex-wrap:wrap}
+.card .acts{display:flex;gap:8px;align-items:center}
+.card input{width:110px}
+h1{margin:0 0 10px;font-size:26px}
+.big{margin-bottom:6px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:20}
+#modal[hidden]{display:none}
+.mb{background:var(--bg);color:var(--fg);padding:18px;border-radius:16px;width:min(460px,92%);max-height:80%;overflow:auto}
+.mb .r{display:flex;gap:10px;justify-content:flex-end}
+.mb .b{width:100%;margin:5px 0;text-align:left}
+.mb .r .b{text-align:center}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111;color:#fff;padding:14px 22px;border-radius:30px;opacity:0;transition:.3s;pointer-events:none;z-index:30}
+#toast.show{opacity:1}
+#menu{display:none;position:fixed;top:8px;left:8px;z-index:6;min-height:44px}
+@media(max-width:1000px){#app,body[data-v=slip] #app{grid-template-columns:1fr}body[data-v=slip] #app{grid-template-columns:1fr 230px}
+#side{position:fixed;left:-230px;top:0;bottom:0;width:220px;transition:.2s}body.sb #side{left:0}
+#menu{display:block}#main{padding-top:60px}.hdr{grid-template-columns:1fr 1fr}}
+@media print{#side,#panel,#menu,.noprint,#toast,#modal{display:none!important}
+#app{display:block!important}#main{padding:0;overflow:visible}body{background:#fff;color:#000}
+input,select{border:0!important;background:none!important;color:#000!important;appearance:none;-webkit-appearance:none;padding:0;min-height:0}
+table,th,td{border-color:#000;background:#fff!important;color:#000}tr.empty,tr.off{display:none}.f{color:#000}}
+</style></head>
+<body data-v="slip">
+<button class="b" id="menu">☰ Menu</button>
+<div id="app">
+<aside id="side"><h2>🧾 Slip Maker</h2>
+<button class="nav" data-nav="new">＋ New Slip</button>
+<button class="nav" data-nav="prev">📋 Previous Slips</button>
+<button class="nav" data-nav="items">👕 Items</button>
+<button class="nav" data-nav="cust">👤 Customers</button>
+<button class="nav" id="theme"></button></aside>
+<main id="main"></main>
+<section id="panel">
+<button class="b pri" id="sv">💾 SAVE</button>
+<div class="two"><button class="b" id="pr">🖨 Print</button><button class="b" id="pdf">📄 PDF</button></div>
+<button class="b dang" id="dl">🗑 Delete slip</button>
+<div class="kp"><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="0">0</button><button data-k=".">.</button><button data-k="E">↵</button><button data-k="B" style="grid-column:1/4;height:48px">⌫ Erase</button></div>
+<div class="ar"><button class="u" data-a="u">↑</button><button class="l" data-a="l">←</button><button class="d" data-a="d">↓</button><button class="r" data-a="r">→</button></div>
+</section></div>
+<div id="modal" hidden><div class="mb" id="mbox"></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='slipmaker1';
+let S={slips:[],customers:[],items:[{n:'Hoodie',c:'1120'},{n:'Sweatshirt',c:'1121'},{n:'T-Shirt',c:'1122'}],next:1};
+try{const x=localStorage.getItem(KEY);if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
+S.items.forEach(x=>{if(x.c===undefined)x.c=''});
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10);
+const blank=()=>({p:'',r:'',s:'',q:''});
+const fresh=()=>({id:Date.now(),no:S.next,name:'',place:'',mob:'',date:today(),gst:false,saved:false,rows:[blank(),blank(),blank(),blank(),blank(),blank()]});
+const fmt=n=>(+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const SIZES=['S','M','L','XL','XXL','3XL','Free','18/24','26/30','32/36'];
+const used=s=>s.rows.some(r=>r.p||r.q||r.r);
+let cur=fresh(),view='slip',act=null,isFresh=false;
+const main=$('#main');
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function closeM(){$('#modal').hidden=true}
+function openM(h){$('#mbox').innerHTML=h;$('#modal').hidden=false}
+function ask(msg,fn){openM('<p>'+msg+'</p><div class="r"><button class="b" id="no">No</button><button class="b dang" id="yes">Yes</button></div>');$('#yes').onclick=()=>{closeM();fn()};$('#no').onclick=closeM}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+
+function show(v){view=v;document.body.dataset.v=v;document.body.classList.remove('sb');
+ document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.nav===v||(v==='slip'&&b.dataset.nav==='new')));
+ ({slip:renderSlip,prev:()=>renderPrev(),items:renderItems,cust:renderCust})[v]()}
+function start(){const g=()=>{cur=fresh();show('slip')};if(view==='slip'&&!cur.saved&&used(cur))ask('This slip is not saved. Start a new slip anyway?',g);else g()}
+
+function rowsHTML(){return cur.rows.map((r,i)=>{
+ const pc=`<div class="pc"><input class="num" data-i="${i}" data-f="p" data-c="1" value="${E(r.p)}" placeholder="Type code or item"><button class="x2 noprint" data-pk="${i}">▾</button></div>`;
+ return `<tr data-row="${i}"><td>${i+1}</td><td><input class="num" inputmode="none" data-i="${i}" data-f="r" data-c="0" value="${E(r.r)}"></td><td>${pc}</td><td><select data-i="${i}" data-f="s" data-c="2"><option value="">–</option>${SIZES.map(z=>`<option ${z===r.s?'selected':''}>${z}</option>`).join('')}</select></td><td><input class="num" inputmode="none" data-i="${i}" data-f="q" data-c="3" value="${E(r.q)}"></td><td class="tot"></td><td class="noprint"><button class="x" data-del="${i}">✕</button></td></tr>`}).join('')}
+function redraw(){$('#tb tbody').innerHTML=rowsHTML();calc()}
+function renderSlip(){main.innerHTML=`<div class="hdr">
+<label class="f">Name<span class="row"><input data-h="name" value="${E(cur.name)}" placeholder="Customer name"><button class="b noprint" id="pick">▼ Saved</button></span></label>
+<label class="f">Place<input data-h="place" value="${E(cur.place)}"></label>
+<label class="f">Mob no<input class="num" inputmode="none" data-h="mob" value="${E(cur.mob)}"></label>
+<label class="f">Date<input type="date" data-h="date" value="${E(cur.date)}"></label>
+<div class="slipno">Slip No. ${cur.no}</div></div>
+<table id="tb"><colgroup><col style="width:56px"><col style="width:13%"><col><col style="width:13%"><col style="width:11%"><col style="width:17%"><col class="noprint" style="width:52px"></colgroup>
+<thead><tr><th>Sl no</th><th>Rate</th><th>Particulars</th><th>Size</th><th>Qty</th><th>Total</th><th class="noprint"></th></tr></thead>
+<tbody>${rowsHTML()}</tbody>
+<tfoot><tr id="gr"><td colspan="5">Optional GST @5% <button class="b noprint" id="gt"></button></td><td id="gv"></td><td class="noprint"></td></tr>
+<tr><td colspan="4">Qty total / Total amount</td><td id="qt"></td><td id="ta"></td><td class="noprint"></td></tr></tfoot></table>
+<div class="small noprint"><button class="b pri" id="addrow">＋ Add row</button></div>`;calc()}
+function calc(){let s=0,q=0;
+ cur.rows.forEach((r,i)=>{const t=(+r.r||0)*(+r.q||0);s+=t;q+=+r.q||0;const tr=document.querySelector(`tr[data-row="${i}"]`);if(!tr)return;tr.querySelector('.tot').textContent=t?fmt(t):'';tr.classList.toggle('empty',!(r.p||r.q||r.r))});
+ const g=cur.gst?s*.05:0;
+ $('#gv').textContent=cur.gst?fmt(g):'';$('#gr').classList.toggle('off',!cur.gst);
+ const gt=$('#gt');gt.textContent=cur.gst?'GST ON ✔':'GST OFF';gt.classList.toggle('on',cur.gst);
+ $('#qt').textContent=fmt(q);$('#ta').textContent='₹'+fmt(s+g)}
+
+function total(s){const t=s.rows.reduce((a,r)=>a+(+r.r||0)*(+r.q||0),0);return t+(s.gst?t*.05:0)}
+function renderPrev(){main.innerHTML='<h1>Previous Slips</h1><input id="srch" class="big" placeholder="🔍 Search by name or slip number"><div id="list"></div>';
+ const draw=()=>{const q=$('#srch').value.toLowerCase();const L=S.slips.filter(s=>(s.name+' '+s.no+' '+s.date).toLowerCase().includes(q));
+ $('#list').innerHTML=L.length?L.map(s=>`<div class="card"><div><b>#${s.no} · ${E(s.name)||'No name'}</b><br>${E(s.date)} · ₹${fmt(total(s))}</div><div class="acts"><button class="b pri" data-open="${s.id}">Open</button><button class="b" data-prt="${s.id}">🖨 Print</button><button class="b dang" data-rm="${s.id}">Delete</button></div></div>`).join(''):'<p>No slips yet. Tap “New Slip” to make one.</p>'};
+ $('#srch').oninput=draw;draw()}
+function renderItems(){main.innerHTML=`<h1>Items</h1><div class="card"><input id="ni" placeholder="New item name"><input id="nr" placeholder="Code (e.g. 1120)"><button class="b pri" id="addi">＋ Add</button></div>`+S.items.map((x,i)=>`<div class="card"><b>${E(x.n)}</b><div class="acts">Code <input data-ir="${i}" value="${E(x.c)}"><button class="b dang" data-ri="${i}">Delete</button></div></div>`).join('')}
+function renderCust(){main.innerHTML='<h1>Customers</h1>'+(S.customers.length?S.customers.map((c,i)=>`<div class="card"><div><b>${E(c.name)}</b><br>${E(c.place)} ${E(c.mob)}</div><button class="b dang" data-rc="${i}">Delete</button></div>`).join(''):'<p>Customers are saved automatically when you save a slip.</p>')}
+
+function save(){if(!used(cur)){toast('Add at least one item first');return false}
+ if(!cur.saved){cur.no=S.next;S.next++}cur.saved=true;
+ const cp=JSON.parse(JSON.stringify(cur));const k=S.slips.findIndex(x=>x.id===cur.id);k>=0?S.slips[k]=cp:S.slips.unshift(cp);
+ const n=cur.name.trim();if(n){const j=S.customers.findIndex(c=>c.name.toLowerCase()===n.toLowerCase());const c={name:n,place:cur.place,mob:cur.mob};j>=0?S.customers[j]=c:S.customers.push(c)}
+ persist();toast('Saved ✔');const sn=$('.slipno');if(sn)sn.textContent='Slip No. '+cur.no;return true}
+
+let pkRow=0;
+function resolve(i,fin){const r=cur.rows[i],v=(r.p||'').trim();if(!v)return;
+ const m=S.items.find(x=>x.c&&x.c===v);if(!m)return;
+ if(!fin&&S.items.some(x=>x.c!==v&&x.c.startsWith(v)))return;
+ r.p=m.n;const el=cell(i,1);if(el)el.value=m.n;calc();if(!fin){const n=cell(i,2);n&&n.focus()}}
+function cell(i,c){return document.querySelector(`[data-i="${i}"][data-c="${c}"]`)}
+function go(dr,dc,add){if(!act)return;if(act.dataset.i===undefined){const f=cell(0,0);f&&f.focus();return}
+ let i=+act.dataset.i,c=+act.dataset.c+dc;i+=dr;if(c>3){c=0;i++}if(c<0){c=3;i--}
+ if(i<0)i=0;if(i>=cur.rows.length){if(add){cur.rows.push(blank());redraw()}else i=cur.rows.length-1}
+ const n=cell(i,c);n&&n.focus()}
+function key(k){if(k==='E'){go(0,1,true);return}if(!act||!act.classList.contains('num'))return;
+ let v=isFresh?'':act.value;
+ if(k==='B')v=act.value.slice(0,-1);
+ else if(k==='.'){if(act.dataset.h==='mob')return;if(!v.includes('.'))v=(v||'0')+'.'}
+ else v+=k;
+ isFresh=false;act.value=v;act.dispatchEvent(new Event('input',{bubbles:true}))}
+
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input,select')){act=t;isFresh=t.classList.contains('num')&&!!t.value}});
+$('#panel').addEventListener('mousedown',e=>e.preventDefault());
+main.addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='p'&&t.tagName==='INPUT')resolve(+t.dataset.i,true)});
+main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i!==undefined){e.preventDefault();act=e.target;go(0,1,true)}});
+main.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.h){cur[t.dataset.h]=t.value;return}
+ if(t.dataset.f&&t.tagName!=='SELECT'){cur.rows[t.dataset.i][t.dataset.f]=t.value;calc();if(t.dataset.f==='p')resolve(+t.dataset.i,false)}
+ if(t.dataset.ir!==undefined){S.items[t.dataset.ir].c=t.value.trim();persist()}});
+main.addEventListener('change',e=>{const t=e.target;if(t.tagName!=='SELECT'||t.dataset.f===undefined)return;
+ const i=+t.dataset.i,r=cur.rows[i];
+ if(t.dataset.f==='p'){if(t.value==='__o'){r.custom=true;r.p='';redraw();cell(i,1).focus();return}
+  r.p=t.value;r.custom=false;const it=S.items.find(x=>x.n===t.value);if(it&&it.r!=='')r.r=String(it.r);redraw();const q=cell(i,3);q&&q.focus()}
+ else{r.s=t.value;calc()}});
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,id=t.id;
+ if(id==='theme'){S.theme=eff()==='dark'?'light':'dark';persist();applyTheme();return}
+ if(d.nav){d.nav==='new'?start():show(d.nav);return}
+ if(id==='menu'){document.body.classList.toggle('sb');return}
+ if(d.k){key(d.k);return}
+ if(d.a){({u:()=>go(-1,0),d:()=>go(1,0),l:()=>go(0,-1),r:()=>go(0,1)})[d.a]();return}
+ if(id==='sv'){save();return}
+ if(id==='pr'){if(save())window.print();return}
+ if(id==='pdf'){if(save()){toast('Choose “Save as PDF” as the printer');setTimeout(()=>window.print(),1200)}return}
+ if(id==='dl'){ask('Delete this slip?',()=>{S.slips=S.slips.filter(x=>x.id!==cur.id);persist();cur=fresh();show('slip');toast('Deleted')});return}
+ if(id==='addrow'){cur.rows.push(blank());redraw();return}
+ if(id==='gt'){cur.gst=!cur.gst;calc();return}
+ if(d.del!==undefined){if(cur.rows.length>1){cur.rows.splice(+d.del,1);redraw()}else cur.rows[0]=blank(),redraw();return}
+ if(d.pk!==undefined){pkRow=+d.pk;openM('<h2>Choose item</h2>'+(S.items.length?S.items.map((x,k)=>`<button class="b" data-pi="${k}">${x.c?E(x.c)+' · ':''}${E(x.n)}</button>`).join(''):'<p>No items yet. Add them under Items.</p>')+'<button class="b" id="cl">Close</button>');return}
+ if(d.pi!==undefined){cur.rows[pkRow].p=S.items[d.pi].n;closeM();redraw();const n=cell(pkRow,2);n&&n.focus();return}
+ if(id==='pick'){openM('<h2>Saved customers</h2>'+(S.customers.length?S.customers.map((c,i)=>`<button class="b" data-cu="${i}">${E(c.name)}<br><small>${E(c.place)} ${E(c.mob)}</small></button>`).join(''):'<p>None yet. They save automatically when you save a slip.</p>')+'<button class="b" id="cl">Close</button>');return}
+ if(id==='cl'){closeM();return}
+ if(d.cu!==undefined){const c=S.customers[d.cu];Object.assign(cur,{name:c.name,place:c.place,mob:c.mob});closeM();renderSlip();return}
+ if(d.open||d.prt){const s=S.slips.find(x=>x.id==(d.open||d.prt));cur=JSON.parse(JSON.stringify(s));show('slip');if(d.prt)setTimeout(()=>window.print(),300);return}
+ if(d.rm){ask('Delete this slip for good?',()=>{S.slips=S.slips.filter(x=>x.id!=d.rm);persist();renderPrev()});return}
+ if(id==='addi'){const n=$('#ni').value.trim();if(!n){toast('Type an item name');return}const c=$('#nr').value.trim();if(c&&S.items.some(x=>x.c===c)){toast('That code is already used');return}S.items.push({n,c});persist();renderItems();return}
+ if(d.ri!==undefined){ask('Delete this item?',()=>{S.items.splice(+d.ri,1);persist();renderItems()});return}
+ if(d.rc!==undefined){ask('Delete this customer?',()=>{S.customers.splice(+d.rc,1);persist();renderCust()});return}});
+function eff(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function applyTheme(){if(S.theme)document.documentElement.dataset.theme=S.theme;const b=$('#theme');if(b)b.textContent=eff()==='dark'?'☀️ Light mode':'🌙 Dark mode'}
+applyTheme();show('slip');
+</script></body></html>
